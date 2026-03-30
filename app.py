@@ -59,6 +59,24 @@ def add_user():
       db.session.commit()
       return render_template("villain.html", villains=Villain.query.all())
    
+@app.route("/delete_villain", methods=["GET"])
+def delete_villain():
+   return render_template("deletevillain.html", errors=[])
+
+@app.route("/delete_villain", methods=["POST"])
+def delete_user():
+   errors = []
+   name = (request.form.get("name") or "").strip()
+   villain = Villain.query.filter(
+      db.func.lower(db.func.trim(Villain.name)) == name.lower()
+   ).first()
+   if villain:
+      db.session.delete(villain)
+      db.session.commit()
+      return render_template("villain.html", villains=Villain.query.all())
+   else:
+      return render_template("deletevillain.html", errors=["Aw shucks! That villain doesn't exist!"])
+   
 # Run the flask server
 if __name__ == "__main__":
     app.run()
