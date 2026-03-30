@@ -25,8 +25,8 @@ with app.app_context():
    db.session.commit()
 
 @app.route("/")
-def hello_world():
-  return render_template("villain.html")
+def villains_cards():
+  return render_template("villain.html", villains=Villain.query.all())
 
 @app.route("/add_villain", methods=["GET"])
 def add_villain():
@@ -38,7 +38,7 @@ def add_user():
    name = request.form.get("name")
    if not name:
       errors.append("Oh no! Looks like you forgot to add a name for your villain!")
-   description = request.form.get("despcription")
+   description = request.form.get("description")
    if not description:
       errors.append("Woops! Please add a description for your villain!")
    interests = request.form.get("interests")
@@ -56,6 +56,7 @@ def add_user():
    else:
       new_villain = Villain(name=name, description=description, interests=interests, url=url)
       db.session.add(new_villain)
+      db.session.commit()
       return render_template("villain.html", villains=Villain.query.all())
    
 # Run the flask server
